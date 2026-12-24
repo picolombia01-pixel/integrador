@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrador ContaPyme → Faktur</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand bg-body border-bottom mb-4">
+    <div class="container">
+      <span class="navbar-brand">Integrador Faktur</span>
+      <ul class="navbar-nav" id="menu" hidden>
+        <li class="nav-item"><a class="nav-link" href="#enviar">Enviar facturas</a></li>
+        <li class="nav-item"><a class="nav-link" href="#historial">Historial</a></li>
+        <li class="nav-item"><a class="nav-link" href="#estado">Estado de la conexión</a></li>
+        <li class="nav-item"><a class="nav-link" href="#configuracion">Configuración</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" id="salir">Salir</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 960px">
+    <p id="cargando" class="text-secondary">Cargando…</p>
+
+    <section id="enviar" hidden>
+      <h1 class="h3">Enviar facturas</h1>
+
+      <form id="form-consulta" class="mb-3" novalidate>
+        <div class="mb-3">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="modo" id="m-dia" value="dia" checked>
+            <label class="form-check-label" for="m-dia">Un día</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="modo" id="m-rango" value="rango">
+            <label class="form-check-label" for="m-rango">Rango de fechas</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="modo" id="m-numeros" value="numeros">
+            <label class="form-check-label" for="m-numeros">Números de factura</label>
+          </div>
+        </div>
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-4" id="modo-dia">
+            <label class="form-label" for="fecha">Fecha</label>
+            <input class="form-control" id="fecha" type="date">
+            <div class="invalid-feedback" id="error-fecha"></div>
+          </div>
+          <div class="col-sm-8 row g-3" id="modo-rango" hidden>
+            <div class="col-6">
+              <label class="form-label" for="desde">Desde</label>
+              <input class="form-control" id="desde" type="date">
+              <div class="invalid-feedback" id="error-desde"></div>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="hasta">Hasta</label>
+              <input class="form-control" id="hasta" type="date">
+              <div class="invalid-feedback" id="error-hasta"></div>
+            </div>
+          </div>
+          <div class="col-sm-8" id="modo-numeros" hidden>
+            <label class="form-label" for="numeros">Números (separados por comas o espacios)</label>
+            <input class="form-control" id="numeros" placeholder="FCO24932, FCR1050">
+            <div class="invalid-feedback" id="error-numeros"></div>
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary" id="consultar">Consultar</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="mensaje-envio" class="alert" role="status" hidden></div>
+
+      <div id="lista" hidden>
+        <div class="table-responsive bg-body border rounded mb-3" style="max-height: 50vh">
+          <table class="table table-sm table-hover align-middle mb-0" id="tabla-facturas">
+            <thead class="sticky-top">
+              <tr>
+                <th><input class="form-check-input" type="checkbox" id="todas" aria-label="Elegir todas"></th>
+                <th>Número</th><th>Fecha</th><th>Tercero</th><th class="text-end">Total</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-success" id="btn-enviar" disabled>Enviar a Faktur (0)</button>
+      </div>
+
+      <div id="progreso" class="mt-4" hidden>
+        <div class="d-flex justify-content-between"><span>Progreso</span><span id="contador"></span></div>
+        <div class="progress mb-3" role="progressbar" aria-label="Progreso del envío" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="barra" style="width: 0%"></div>
+        </div>
+        <table class="table table-sm bg-body border" id="tabla-fallidas" hidden>
+          <thead><tr><th>Factura fallida</th><th>Motivo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button type="button" class="btn btn-outline-primary" id="reintentar" hidden>Reintentar las fallidas</button>
+      </div>
+    </section>
+
+    <section id="historial" hidden>
+      <h1 class="h3">Historial</h1>
+      <form id="form-historial" class="row g-3 align-items-end mb-3" novalidate>
+        <div class="col-sm-5">
+          <label class="form-label" for="h-factura">Número de factura</label>
+          <input class="form-control" id="h-factura" placeholder="Todas">
+        </div>
+        <div class="col-sm-4">
+          <label class="form-label" for="h-resultado">Resultado</label>
+          <select class="form-select" id="h-resultado">
+            <option value="">Todos</option>
+            <option value="1">Enviadas</option>
+            <option value="0">Fallidas</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+      </form>
+
+      <div id="mensaje-historial" class="alert" role="status" hidden></div>
+
+      <div class="table-responsive bg-body border rounded mb-3">
+        <table class="table table-sm table-hover align-middle mb-0" id="tabla-historial">
+          <thead>
+            <tr><th>Fecha</th><th>Factura</th><th>Resultado</th><th>Intentos</th><th>Motivo</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="h-anterior">Anterior</button>
+        <span id="h-pagina" class="text-secondary small"></span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="h-siguiente">Siguiente</button>
+      </div>
+    </section>
+
+    <section id="estado" hidden>
+      <h1 class="h3">Estado de la conexión</h1>
+      <p class="text-secondary">Prueba que el integrador llega a ContaPyme y a Faktur con los datos guardados.</p>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">ContaPyme</h2>
+              <p class="card-text font-monospace text-break" id="destino-contapyme"></p>
+              <button type="button" class="btn btn-outline-primary" id="probar-contapyme">Probar ContaPyme</button>
+              <div class="alert mt-3 mb-0" id="mensaje-contapyme" role="status" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">Faktur</h2>
+              <p class="card-text font-monospace text-break" id="destino-faktur"></p>
+              <button type="button" class="btn btn-outline-primary" id="probar-faktur">Probar Faktur</button>
+              <div class="alert mt-3 mb-0" id="mensaje-faktur" role="status" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="configuracion" hidden>
+      <h1 class="h3" id="titulo">Configuración</h1>
+      <p class="text-secondary" id="ayuda"></p>
+
+      <form id="form-config" novalidate autocomplete="off">
+        <fieldset class="mb-4">
+          <legend class="h5">ContaPyme</legend>
+          <div class="row g-3">
+            <div class="col-8">
+              <label class="form-label" for="ip">IP o nombre del equipo</label>
+              <input class="form-control" id="ip" name="ip" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label" for="puerto">Puerto</label>
+              <input class="form-control" id="puerto" name="puerto" type="number" min="1" max="65535" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email del usuario</label>
+              <input class="form-control" id="email" name="email" type="email" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="contrasena">Contraseña</label>
+              <input class="form-control" id="contrasena" name="contrasena" type="password" autocomplete="new-password">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="iapp">Código de aplicación (iapp)</label>
+              <input class="form-control" id="iapp" name="iapp" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="nit">NIT de la empresa</label>
+              <input class="form-control" id="nit" name="nit" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-4">
+          <legend class="h5">Faktur</legend>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="fakturUrl">URL de operaciones</label>
+              <input class="form-control" id="fakturUrl" name="fakturUrl" type="url" required
+                     placeholder="https://…/api/operations/">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="fakturToken">Token</label>
+              <input class="form-control" id="fakturToken" name="fakturToken" type="password" autocomplete="new-password">
+            </div>
+          </div>
+        </fieldset>
+
+        <div id="mensaje" class="alert" role="status" hidden></div>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary" id="probar">Probar conexión</button>
+          <button type="submit" class="btn btn-primary" id="guardar" disabled>Guardar</button>
+        </div>
+        <p class="form-text">"Guardar" se habilita cuando la prueba de conexión es correcta.</p>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal fade" id="modal-detalle" tabindex="-1" aria-labelledby="titulo-detalle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titulo-detalle">Detalle del envío</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="resumen-detalle"></p>
+          <h3 class="h6">Lo enviado a Faktur</h3>
+          <pre class="bg-light border rounded p-2 small" id="enviado-detalle"></pre>
+          <h3 class="h6">Respuesta de Faktur</h3>
+          <pre class="bg-light border rounded p-2 small" id="respuesta-detalle"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

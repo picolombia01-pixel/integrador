@@ -1,0 +1,34 @@
+{
+  "complete_invoice": true,
+  "operation_id": "FV-1001",
+  "operation_type": "V",
+  "operation_issue_date": "2026-07-31",
+  "operation_expiration_date": "2026-07-31",
+  "currency": "COP",
+  "main_sender": "900999999",
+  "secondary_sender": {
+    "document_type": "C",
+    "document_number": "1010101010",
+    "verification_digit": "0",
+    "person_type": "N",
+    "commercial_name": "YNEEG PFBH",
+    "initials": "YNEEG PFBH",
+    "statal_entity": false,
+    "consortium": false,
+    "aggregation_code": 3,
+    "city_code": "17001",
+    "country_code": "169",
+    "first_name": "YNEEG PFBH",
+    "last_name": "NCSWXGS",
+    "secondary_last_name": "BMKND"
+  },
+  "total_value": 76000,
+  "end_value": 76000,
+  "delivery_city_code": "11001",
+  "delivery_country_code": "169",
+  "payment_method": 20,
+  "delivery_warehouse": "V",
+  "products": [
+    { "product": "STEV3193BL12", "quantity": 1, "unitary_price": 80000, "tax": 0.19, "total_price": 76000 }
+  ]
+}

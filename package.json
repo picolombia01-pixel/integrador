@@ -1,0 +1,32 @@
+{
+  "name": "integrador-faktur",
+  "version": "1.0.0",
+  "description": "",
+  "main": "importador_facturas_manual.mjs",
+  "config": {
+    "etapa": 7
+  },
+  "scripts": {
+    "start": "node importador_facturas_manual.mjs",
+    "manual": "node --env-file-if-exists=.env importador_facturas_manual.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.9.0",
+    "axios-retry": "^4.5.0",
+    "bootstrap": "^5.3.9",
+    "dotenv": "^17.2.2",
+    "express": "^4.21.2",
+    "moment-timezone": "^0.5.44",
+    "pg": "^8.23.1",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

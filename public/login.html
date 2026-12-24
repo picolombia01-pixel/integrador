@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar — Integrador Faktur</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+  <main class="container" style="max-width: 380px; margin-top: 12vh">
+    <h1 class="h4 mb-3">Integrador Faktur</h1>
+    <form id="form-login" class="card card-body" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="usuario">Usuario</label>
+        <input class="form-control" id="usuario" name="usuario" autocomplete="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="clave">Contraseña</label>
+        <input class="form-control" id="clave" name="clave" type="password" autocomplete="current-password" required>
+      </div>
+      <div id="mensaje" class="alert alert-danger" hidden></div>
+      <button class="btn btn-primary" type="submit">Ingresar</button>
+    </form>
+  </main>
+  <script type="module" src="/login.js"></script>
+</body>
+</html>
